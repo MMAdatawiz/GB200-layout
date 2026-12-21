@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GB200 Two-Rack Cluster Explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#071321;--panel:#102238;--panel2:#0b1b2c;--line:#29465f;--text:#eaf4fc;--muted:#9eb3c7;--cyan:#50dce9;--blue:#72aaff;--green:#72dcb0;--amber:#ffc477}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -10%,#1a3852 0,#091726 55%,#06101c 100%);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{padding:17px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:20px;line-height:1.2;margin:0}header p{margin:4px 0 0;color:var(--muted);font-size:12px}.tag{border:1px solid #39758a;background:#0b2637;border-radius:99px;padding:5px 10px;color:#a9f4fa;font-size:11px;white-space:nowrap}
+.layout{max-width:1500px;margin:auto;padding:14px;display:grid;grid-template-columns:minmax(0,1fr) 365px;gap:14px}.main{min-width:0}.panel,.card{background:linear-gradient(145deg,#10243a,#0a1a2b);border:1px solid var(--line);border-radius:13px;overflow:hidden}.toolbar{display:flex;gap:7px;flex-wrap:wrap;padding:11px;border-bottom:1px solid var(--line);align-items:center}.btn{border:1px solid #35536d;background:#122b43;color:var(--text);padding:8px 11px;border-radius:8px;cursor:pointer;font-size:12px}.btn:hover,.btn.active{border-color:var(--cyan);background:#12364b;color:#c6fbff}.toolbar .spacer{flex:1}.instruction{font-size:11px;color:var(--muted)}.viz{height:610px;position:relative;background:radial-gradient(ellipse at center,#112b40 0,#091827 72%);overflow:hidden}.viz svg{width:100%;height:100%;display:block}.floor{fill:#0c2235;stroke:#29465d;stroke-width:1.5}.gridline{stroke:#19364e;stroke-width:1}.node{cursor:pointer;transition:filter .15s}.node:hover{filter:brightness(1.35)}.node.selected .shell{stroke:#fff2a6;stroke-width:3}.shell{stroke:#7190a8;stroke-width:1.2}.rack-shell{fill:#142e45}.rack-door{fill:#0a1725;stroke:#51718a;stroke-width:1}.tray{fill:#1d4c6d;stroke:#4f9bb7;stroke-width:1}.switchtray{fill:#234b68;stroke:#5ba0b5;stroke-width:1}.port{fill:#62d7e6}.fan{fill:#0a1927;stroke:#6d8da6;stroke-width:1}.powerpart{fill:#795329;stroke:#d29b57}.coolpart{fill:#145a50;stroke:#4ac0a4}.networkpart{fill:#12556a;stroke:#4fc8d8}.label{fill:#dceaf5;font-size:12px;font-weight:600;paint-order:stroke;stroke:#091827;stroke-width:3px;stroke-linejoin:round}.sublabel{fill:#9eb7ca;font-size:10px;paint-order:stroke;stroke:#091827;stroke-width:3px}.flow{fill:none;stroke:#4ddbe8;stroke-width:3;stroke-dasharray:10 8;marker-end:url(#arrow);opacity:.95;animation:cableFlow 1.1s linear infinite}.flow2{fill:none;stroke:#f4bd70;stroke-width:3;stroke-dasharray:7 7;marker-end:url(#arrowAmber);animation:cableFlow 1.5s linear infinite}.live-cable{fill:none;stroke:#49d8e8;stroke-width:4;stroke-linecap:round;stroke-dasharray:12 9;filter:drop-shadow(0 0 4px #2bb8d0);animation:cableFlow 1s linear infinite}.live-cable.secondary{stroke:#8baeff;stroke-width:2.5;stroke-dasharray:5 9;animation-duration:1.6s}
+.rack-frame{fill:url(#rackGrad);stroke:#91a9bb;stroke-width:2}
+.rack-rail{fill:#263e52;stroke:#7892a8;stroke-width:1}
+.rack-mesh{fill:#091827;stroke:#49677e;stroke-width:1}
+.rack-tray{fill:#193d59;stroke:#4e86a6;stroke-width:1}
+.rack-handle{fill:#9ab4c7}
+.rack-led{fill:#58e1ba}
+.rack-switch{fill:#204f6a;stroke:#64a8c0;stroke-width:1}
+.rack-power{fill:#75502d;stroke:#e0ac63;stroke-width:1}
+.rack-cdu{fill:#14574e;stroke:#5ac8ad;stroke-width:1}
+.cable-network{fill:none;stroke:#4ddbe8;stroke-width:4;stroke-linecap:round;stroke-dasharray:12 8;filter:drop-shadow(0 0 4px #2bb8d0);animation:cableFlow 1s linear infinite}
+.cable-power{fill:none;stroke:#f4bd70;stroke-width:5;stroke-linecap:round;stroke-dasharray:9 7;animation:cableFlow 1.5s linear infinite}
+.cable-cool{fill:none;stroke:#49c9a7;stroke-width:5;stroke-linecap:round;stroke-dasharray:10 8;animation:cableFlow 1.8s linear infinite}
+.cable-return{fill:none;stroke:#75a8ff;stroke-width:4;stroke-linecap:round;stroke-dasharray:6 8;animation:cableFlow 2s linear infinite}
+.pulse{fill:#d5ffff;filter:drop-shadow(0 0 6px #4ce7ff)}@keyframes cableFlow{to{stroke-dashoffset:-36}}@keyframes pulseGlow{0%,100%{opacity:.45}50%{opacity:1}}.legend{position:absolute;bottom:10px;left:10px;padding:7px 9px;border:1px solid #2d4a62;border-radius:8px;background:#071321df;color:#b7c9d8;font-size:10px}.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin:0 4px 0 8px}.side{display:flex;flex-direction:column;gap:12px}.card{padding:14px}.eyebrow{font-size:10px;letter-spacing:1.2px;text-transform:uppercase;color:var(--cyan);font-weight:700}.card h2{font-size:17px;margin:4px 0 6px}.muted{color:var(--muted)}.detail{font-size:12px;color:#d6e4ef;margin:6px 0 12px}.kv{display:grid;grid-template-columns:83px 1fr;gap:9px;border-top:1px solid #233d53;padding:8px 0;font-size:11px}.kv b{font-weight:500;color:#8fa9bd}.kv span{color:#e2edf5}.notice{border:1px solid #38516a;background:#0b1b2a;border-radius:8px;padding:9px;font-size:10px;color:#a9bdcf;margin-top:10px}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:10px}.metric{background:#091827;border:1px solid #233d53;border-radius:8px;padding:8px}.metric strong{display:block;font-size:20px}.metric span{font-size:10px;color:var(--muted)}.steps{display:grid;gap:2px;margin-top:7px}.step{border:0;border-bottom:1px solid #203a50;background:none;color:#dceaf5;display:flex;align-items:center;gap:8px;text-align:left;padding:7px 2px;cursor:pointer;font-size:11px}.step:hover{color:#8ff1f5}.step em{font-style:normal;color:#74dce8;border:1px solid #31556b;border-radius:6px;padding:2px 6px;font-size:10px}.step small{display:block;color:#8da6ba;font-size:10px}.racktabs{display:flex;gap:6px;margin:8px 0}.racktabs button{flex:1}.footer{max-width:1500px;margin:auto;padding:0 17px 17px;color:#829bb0;font-size:10px}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr}.side .card:first-child{grid-column:1/-1}.viz{height:560px}}@media(max-width:620px){header{align-items:flex-start;flex-direction:column}.layout{padding:8px}.side{display:flex}.viz{height:480px}.instruction{display:none}}
+</style>
+</head>
+<body>
+<header><div><h1>GB200 NVL72 · Two-Rack Cluster Explorer</h1><p>See two physical GB200 racks and trace the network, protected power, and liquid-cooling services into each cabinet.</p></div><span class="tag">Standalone · no external libraries</span></header>
+<main class="layout">
+<div class="main panel">
+<div class="toolbar">
+<button class="btn active" data-view="overview">System overview</button>
+<button class="btn" data-view="network">Network path</button>
+<button class="btn" data-view="rack">Rack internals</button>
+<button class="btn" data-view="facility">Power & cooling</button>
+<button class="btn" data-view="journey">End-to-end sequence</button>
+<span class="spacer"></span><span class="tag" style="color:#9af5fa">● LIVE SERVICE ROUTES</span><span class="instruction">Select a rack or service</span>
+</div>
+<div class="viz"><svg id="diagram" viewBox="0 0 1040 610" role="img" aria-label="Interactive diagram of a two rack GB200 data center cluster">
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#4ddbe8"/></marker><marker id="arrowAmber" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6" fill="#f4bd70"/></marker><linearGradient id="rackGrad" x2="0" y2="1"><stop stop-color="#1d3d58"/><stop offset="1" stop-color="#0b1b2a"/></linearGradient></defs>
+<path class="floor" d="M35 520 L510 580 L1005 500 L520 445 Z"/><g id="floorgrid"></g>
+<g id="overviewGroup"></g><g id="networkGroup"></g><g id="rackGroup"></g><g id="facilityGroup"></g><g id="journeyGroup"></g><g id="liveCableGroup"></g><g id="labels"></g>
+</svg><div class="legend"><i style="background:#43cbdc"></i>Network <i style="background:#3479b2"></i>Compute <i style="background:#c18a45"></i>Power <i style="background:#23947b"></i>Cooling</div></div>
+</div>
+<aside class="side">
+<section class="card"><div class="eyebrow">Component inspector</div><h2 id="componentTitle">ISP handoff</h2><p class="detail" id="componentDesc">The carrier circuit enters the facility here. This is the start of the walkthrough.</p>
+<div class="kv"><b>Manufacturer</b><span id="manufacturer">Carrier / ISP (site-specific)</span></div><div class="kv"><b>Component</b><span id="model">Optical demarcation</span></div><div class="kv"><b>Purpose</b><span id="purpose">Terminates the provider circuit and presents the handoff to the data center.</span></div><div class="kv"><b>Connects to</b><span id="connection">Fiber panel → border router</span></div><div class="kv"><b>Placement</b><span id="placement">Carrier meet-me room / entrance facility</span></div><div class="kv"><b>Design notes</b><span id="designNotes">Select a component for implementation guidance.</span></div>
+<div class="notice" id="accuracy">Vendor names are candidate suppliers / platform owners. Confirm exact model, SKU, availability, compatibility and support with the integrator before procurement.</div></section>
+<section class="card"><div class="eyebrow">Two-rack cluster capacity</div><div class="metrics"><div class="metric"><strong>2</strong><span>GB200 NVL72 racks</span></div><div class="metric"><strong>144</strong><span>Blackwell GPUs</span></div><div class="metric"><strong>72</strong><span>Grace CPUs</span></div><div class="metric"><strong>36</strong><span>Compute trays</span></div><div class="metric"><strong>18</strong><span>NVLink switch trays</span></div><div class="metric"><strong>2</strong><span>Rack-scale NVLink domains</span></div></div>
+<div class="notice">Each NVL72 rack is one rack-scale NVLink domain. Two racks do not automatically become one 144-GPU NVLink domain; cross-rack traffic uses the scale-out network.</div></section>
+<section class="card"><div class="eyebrow">Follow the connection</div><div class="steps" id="steps"></div><div class="racktabs"><button class="btn" data-rack="rack1">Inspect Rack 01</button><button class="btn" data-rack="rack2">Inspect Rack 02</button></div></section>
+</aside></main>
+<div class="footer">Architecture reference: NVIDIA GB200 NVL72 is specified as 72 Blackwell GPUs and 36 Grace CPUs per rack, with 18 compute trays and 9 NVLink switch trays. The overview shows a simplified front elevation with rear-service paths; it is an explanatory topology, not a construction drawing. Actual switch counts, optics, cabling, power feeds, cooling plant and OEM bill of materials vary by deployment. Vendor names in the inspector are candidates to evaluate, not an asserted bill of materials. Ingrasys is an AI infrastructure OEM/ODM and rack integrator; its published portfolio includes rack-scale AI systems and liquid cooling, plus switch/storage products. It should not be treated as interchangeable with a carrier-router vendor.</div>
+<div class="footer" style="padding-top:0">Vendor reference links: <a href="https://www.arista.com/en/products" target="_blank" rel="noopener">Arista data-center switching and routing</a> · <a href="https://www.nokia.com/networks/ip-networks/" target="_blank" rel="noopener">Nokia IP networks</a> · <a href="https://www.ingrasys.com/company/about/" target="_blank" rel="noopener">Ingrasys infrastructure / rack integration</a> · <a href="https://www.foxconn.com/en-us/press-center/events/industry-events/1347" target="_blank" rel="noopener">Foxconn / Ingrasys GB200 and liquid-cooling announcement</a>.</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),svg=$('diagram'),NS='http://www.w3.org/2000/svg';
+const info={
+isp:['ISP handoff / carrier demarc','The carrier circuit enters the facility here. In a production design, use diverse carrier entrances and physically diverse paths where availability requirements justify them.','Carrier / ISP selected by site (for example, Lumen, Zayo, AT&T, Verizon)','Optical demarcation; 100/400/800GbE handoff as contracted','Terminates the provider circuit. Confirm optical reach, wavelength, connector, handoff speed, MTU, BGP design and demarc responsibility with the carrier.','Carrier fiber → meet-me-room cross-connect → border-router optics','Carrier meet-me room / entrance facility','Ask for two carrier-diverse circuits, separate meet-me-room paths, documented LOA/CFA, and tested failover. The handoff speed must match the router port and optics.'],
+patch:['Fiber distribution / patch panel','Incoming carrier fiber is spliced, terminated, labeled and cross-connected to router-facing trunks. This is passive infrastructure, not a router.','Corning, CommScope, Panduit, AFL or equivalent','Fiber enclosure, splice tray, cassettes and patch cords','Provides cable management, polarity control, labeling and optical cross-connects. Specify single-mode OS2 for typical campus/DC interconnects unless the optical design says otherwise.','ISP fiber → ODF / patch panel → router or switch transceiver','Meet-me room / network room','Specify connector type (often LC or MPO/MTP), fiber count, polarity, loss budget, cleaning/inspection and diverse routing.'],
+router:['Border / WAN routers','These are the external edge devices. They peer with carriers using BGP and route traffic toward the data-center core or security boundary. Usually deployed as a redundant pair.','Arista, Nokia, Cisco or Juniper are router-platform candidates. Ingrasys is better classified as a system OEM/ODM and rack integrator; it also develops switch/storage systems, not a like-for-like traditional carrier-router vendor.','Examples to evaluate: Arista 7800R / 7280R routing platforms; Nokia 7750 SR / 7730 SXR; Cisco ASR / NCS families; Juniper MX / PTX families. Exact model depends on throughput and port mix.','Performs eBGP peering, route filtering, RPKI policy where used, QoS, ACLs, telemetry and upstream failover. Do not select by headline port speed alone: check route scale, packet size, forwarding capacity, optics and software features.','Carrier handoff → border router pair → firewall / edge leaf / core','Network edge / meet-me room','A practical RFP should state aggregate and per-flow throughput, 400/800G port count, BGP table size, route convergence, MACsec/IPsec needs, redundant supervisors/PSUs and supported optics.'],
+firewall:['Perimeter security / segmentation','A security layer may inspect and enforce policy between external networks, enterprise services and the AI cluster. Its placement is architecture-dependent; high-throughput AI back-end traffic is often kept off the general-purpose firewall path.','Palo Alto Networks, Fortinet, Cisco, Check Point or a routed/segmented fabric policy design','Physical firewall pair, virtual firewall or distributed segmentation controls','Applies stateful policy, threat inspection, NAT, segmentation and logging. Size for inspected throughput and concurrent sessions, not uninspected datasheet throughput.','Border routers → security boundary (if required) → edge / service leaf','Network edge / security zone','Keep a clear distinction between north-south ingress/egress and east-west GPU fabric traffic. Avoid inserting a bottleneck into latency-sensitive backend traffic without a deliberate design.'],
+spine:['Spine / leaf scale-out fabric','The cluster fabric connects compute endpoints and racks. Leaf switches connect servers; spine switches interconnect leaves. Two-rack drawings are conceptual—the real design may use redundant leaf pairs and multiple spine switches.','NVIDIA Networking, Arista, Cisco, Nokia, plus white-box switch systems from ODMs such as Ingrasys running supported NOS options','Examples: NVIDIA Spectrum-X Ethernet or Quantum InfiniBand; Arista 7060 / 7800 families; Nokia 7220 IXR data-center switches; Cisco Nexus families. Confirm the exact platform supports the chosen Ethernet or InfiniBand design.','Carries distributed training, collective operations, storage and management traffic. Choose Ethernet/RoCE or InfiniBand intentionally; they have different operational and congestion-control requirements.','Border/core → spine → leaf / ToR → ConnectX NIC or DPU','Network racks / top-of-rack positions','Specify topology, oversubscription, radix, 400/800GbE lane speed, ECMP, congestion control, telemetry, cabling reach, optics, NOS and validated NVIDIA reference design.'],
+nic:['ConnectX network adapter','The host adapter connects each compute node to the scale-out Ethernet or InfiniBand network. Actual adapter SKU and port count depend on the GB200 system configuration.','NVIDIA (ConnectX family); system integration by the rack OEM','ConnectX adapter, host interface and matching transceiver / cable','Provides high-speed host networking and RDMA capabilities where configured. It is distinct from NVLink, which is the in-rack GPU scale-up fabric.','Leaf switch ↔ optical/DAC/AOC link ↔ ConnectX NIC ↔ host PCIe / system fabric','Inside compute tray / server','Match NIC generation, port speed, PCIe lane budget, firmware, switch NOS, RDMA mode and cable/optic qualification.'],
+dpu:['BlueField DPU (optional / configuration-dependent)','A DPU can offload infrastructure, networking, security and storage services from the host CPU. Do not assume a separate DPU is present in every GB200 configuration.','NVIDIA BlueField family; other infrastructure offload designs depend on platform','BlueField DPU and its host/network interfaces','Can isolate and accelerate infrastructure services, virtual switching, security and storage paths. Its role must be defined in the server and cluster architecture.','Network fabric ↔ DPU ↔ host / service plane','Server / infrastructure layer','Confirm whether the design uses a DPU, a NIC-only model, or integrated platform functions; document boot, control-plane ownership and failure behavior.'],
+rack1:['GB200 NVL72 · Rack 01','One rack-scale system: 18 compute trays and 9 NVLink switch trays form a 72-GPU NVLink domain. Front view is simplified; service connections and manifolds are generally accessed from the rear.','NVIDIA platform; qualified rack OEM / integrator may include Foxconn / Ingrasys and other approved system partners','GB200 NVL72 rack-scale system','Contains 72 Blackwell GPUs and 36 Grace CPUs with an in-rack NVLink fabric. External scale-out networking is separate from NVLink.','Leaf fabric ↔ system network adapters; facility power → rack power shelves; CDU loop ↔ rack manifolds','Compute row · position 01','Confirm OEM configuration, rack dimensions/weight, service clearances, busbar feed, manifold quick-disconnects, leak detection, network port map and validated commissioning procedure.'],
+rack2:['GB200 NVL72 · Rack 02','Second independent rack-scale system, modeled with the same 72-GPU configuration. It is a second NVLink domain, not a single 144-GPU NVLink fabric.','NVIDIA platform; qualified rack OEM / integrator may include Foxconn / Ingrasys and other approved system partners','GB200 NVL72 rack-scale system','Adds another 72 GPUs and 36 Grace CPUs. Cross-rack GPU communication uses the scale-out fabric and software collective topology.','Leaf / spine fabric ↔ system network adapters; A/B power; CDU supply and return','Compute row · position 02','Keep the rack-to-rack fabric, address plan, cabling and failure domains explicit. Validate that the cluster software topology maps correctly across two separate NVLink domains.'],
+compute:['GB200 compute tray','Each compute tray contributes four GB200 Grace-Blackwell superchips in the NVL72 architecture; 18 trays populate one rack. This is a logical tray depiction, not a board-level service manual.','NVIDIA platform; rack/system assembly by qualified OEM such as Ingrasys or another approved integrator','GB200 compute tray / GB200 Grace-Blackwell Superchip assemblies','Combines Grace CPU and Blackwell GPU resources with high-bandwidth coherent links and system I/O.','ConnectX network path ↔ host; NVLink ↔ NVLink switch trays; power and liquid cold plates','Inside NVL72 rack','Detailed tray SKU, firmware bundle, service replacement procedure and network port mapping must come from the selected OEM build documentation.'],
+gpu:['Blackwell B200 GPU','The accelerator executes tensor, matrix and parallel compute operations. A complete NVL72 rack contains 72 B200 GPUs.','NVIDIA','Blackwell B200 GPU within GB200 Grace-Blackwell Superchip','Performs AI training and inference compute. GPU-to-GPU scale-up communication inside the rack uses NVLink.','Grace CPU / local memory ↔ NVLink ↔ other GPUs; external data enters through host networking','Inside GB200 compute tray','Do not confuse GPU count with independently network-addressable endpoints; the server/network topology is defined at the system level.'],
+cpu:['Grace CPU','The Arm-based Grace CPU is paired with Blackwell GPUs in the GB200 superchip and manages host-side operations.','NVIDIA','NVIDIA Grace CPU','Runs OS, host processes, data movement coordination and system orchestration. One NVL72 rack contains 36 Grace CPUs.','Host memory / PCIe I/O ↔ CPU ↔ GPU complex','Inside GB200 compute tray','Memory configuration, firmware, OS image, NUMA topology and host management are platform/OEM-specific.'],
+nvlink:['NVLink switch tray','Nine NVLink switch trays form the in-rack high-bandwidth scale-up fabric for 72 GPUs. They are not Ethernet spine/leaf switches.','NVIDIA','NVLink switch tray / NVLink fabric components','Connects GPUs within one rack-scale NVLink domain for high-bandwidth, low-latency all-to-all GPU communication.','B200 GPU NVLink links ↔ NVLink switch fabric; separate scale-out NIC path connects racks','Inside NVL72 rack','The rack is a factory-integrated system. Use OEM service documentation for tray position, cable map and replacement procedure; do not treat NVLink as ordinary patch-panel Ethernet.'],
+power:['Rack power shelves / busbar','Power shelves convert and distribute incoming facility power to the rack. A/B feeds, busbar design and redundancy are specific to the approved rack and facility electrical design.','NVIDIA rack platform and qualified power subsystem suppliers; facility distribution commonly from Vertiv, Schneider Electric, Eaton or ABB','Rack power shelves, rectifiers / power conversion, busbar and branch protection','Provides rack-level conversion and distribution to compute and switch trays. The power path must be sized for full load, transients and cooling auxiliaries.','Facility switchgear / RPP / busway → rack A/B input → power shelves → trays','Rear / lower rack power zone','Engineer voltage, current, breaker coordination, fault current, grounding, A/B separation, cable/busway ampacity and monitoring. Never infer exact rack input from a generic illustration.'],
+pdu:['UPS, switchgear, RPP and busway','The electrical chain protects and distributes utility/generator power to IT rows and individual racks. The diagram groups several separate devices for clarity.','Vertiv, Schneider Electric, Eaton, ABB, Siemens or other regional electrical infrastructure suppliers','UPS, generator interface, switchgear, remote power panel, busway / rack tap-off','Provides backup, protection, isolation, metering and branch distribution. UPS topology and redundancy target are facility-level design decisions.','Utility + generator → switchgear → UPS → RPP / busway → rack A/B feeds','Electrical room / white space','Include single-line diagram, load schedule, breaker coordination study, short-circuit/arc-flash analysis, grounding plan, metering and maintenance bypass.'],
+power:['Rack power shelves / busbar','Power shelves convert and distribute incoming facility power to the rack. A/B feeds, busbar design and redundancy are specific to the approved rack and facility electrical design.','NVIDIA rack platform and qualified power subsystem suppliers; facility distribution commonly from Vertiv, Schneider Electric, Eaton or ABB','Rack power shelves, rectifiers / power conversion, busbar and branch protection','Provides rack-level conversion and distribution to compute and switch trays. The power path must be sized for full load, transients and cooling auxiliaries.','Facility switchgear / RPP / busway → rack A/B input → power shelves → trays','Rear / lower rack power zone','Engineer voltage, current, breaker coordination, fault current, grounding, A/B separation, cable/busway ampacity and monitoring. Never infer exact rack input from a generic illustration.'],
+cool:['Rack coolant manifolds / cold plates','The rack liquid loop distributes coolant from the supply manifold through hoses and cold plates, then collects warmed coolant at the return manifold.','Rack OEM / NVIDIA validated platform and cooling suppliers; examples include CoolIT, Vertiv and other qualified liquid-cooling integrators','Supply/return manifolds, hoses, quick disconnects, cold plates, leak detection','Moves heat from GPUs/CPUs into the facility cooling system. Exact coolant chemistry, flow, pressure, temperature and connection details are platform-specific.','CDU technology loop supply → manifold → cold plates → return manifold → CDU','Rear of GB200 rack','Specify coolant quality, flow/pressure envelope, supply temperature, filtration, hose bend radius, QD type, leak detection, dripless service procedure and return temperature.'],
+cdu:['Coolant distribution unit (CDU)','The CDU transfers heat between the technology cooling loop and facility water loop through heat exchangers, pumps, filters, controls and instrumentation.','Vertiv, Schneider Electric, CoolIT and other qualified CDU suppliers; OEM-integrated solutions are also possible','Liquid-to-liquid CDU (capacity, redundancy and controls selected for site)','Controls coolant flow, pressure and temperature. Facility water and technology coolant are separate loops in a typical liquid-to-liquid design.','Facility water loop ↔ CDU heat exchanger ↔ rack supply / return manifolds','Mechanical / cooling plant area','Specify kW thermal capacity with N+1 philosophy, approach temperature, pump redundancy, controls/BMS integration, water chemistry, filtration, leak detection and maintenance bypass.']
+};
+function el(tag,attrs={},parent=svg){let n=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([k,v])=>n.setAttribute(k,v));parent.appendChild(n);return n}
+function text(parent,x,y,str,cls='label',anchor='start'){let n=el('text',{x,y,class:cls,'text-anchor':anchor},parent);n.textContent=str;return n}
+function group(parent,id,cls='node'){return el('g',{id,class:cls,tabindex:'0',role:'button'},parent)}
+function rect(parent,x,y,w,h,cls,rx=4){return el('rect',{x,y,width:w,height:h,rx,class:cls},parent)}
+function line(parent,x1,y1,x2,y2,cls='flow'){el('path',{d:`M${x1} ${y1} L${x2} ${y2}`,class:cls},parent)}
+// floor grid
+for(let i=0;i<10;i++){el('path',{d:`M${45+i*105} 520 L${520+i*42} 578`,class:'gridline'},$('floorgrid'))}
+function component(id,x,y,w,h,fill,label,sub,callback=id){let g=group($('networkGroup'),id);rect(g,x,y,w,h,fill,7);for(let j=0;j<3;j++)rect(g,x+10+j*(w-20)/3,y+h-14,Math.max(8,(w-40)/3),5,'fan',2);text(g,x+w/2,y-9,label,'label','middle');if(sub)text(g,x+w/2,y+h+15,sub,'sublabel','middle');g.addEventListener('click',()=>select(callback));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(callback)}});return g}
+function buildNetwork(){let g=$('networkGroup');component('isp',32,215,112,58,'networkpart','ISP handoff','carrier fiber');component('patch',175,215,112,58,'networkpart','Fiber panel','passive cross-connect');component('router',320,215,112,58,'networkpart','Border routers','WAN / BGP edge');component('firewall',465,215,112,58,'networkpart','Security layer','if deployed');component('spine',610,215,125,58,'networkpart','Spine / leaf','scale-out fabric');line(g,145,244,172,244);line(g,288,244,317,244);line(g,433,244,462,244);line(g,578,244,607,244);
+text(g,90,180,'01 · ISP ENTRY','sublabel','middle');text(g,385,180,'02 · DATA CENTER EDGE','sublabel','middle');text(g,672,180,'03 · CLUSTER FABRIC','sublabel','middle');
+component('nic',790,215,95,58,'networkpart','NIC / DPU','inside compute');line(g,738,244,787,244);
+line(g,836,276,836,335);line(g,836,335,325,335);line(g,836,335,705,335);text(g,570,322,'Scale-out links to both rack domains','sublabel','middle');
+}
+function drawRack(parent,id,x,y,number){let g=group(parent,id,'node racknode');let w=180,h=335;rect(g,x,y,w,h,'rack-shell',9);rect(g,x+10,y+10,w-20,h-20,'rack-door',5);text(g,x+w/2,y-12,`GB200 NVL72 · RACK 0${number}`,'label','middle');text(g,x+w/2,y+25,'FRONT VIEW · SIMPLIFIED','sublabel','middle');
+let trayY=y+42;for(let i=0;i<18;i++){let yy=trayY+i*10.5;rect(g,x+23,yy,w-46,8,'tray',2);rect(g,x+30,yy+2,8,4,'port',1);rect(g,x+43,yy+2,8,4,'port',1);rect(g,x+w-54,yy+2,8,4,'port',1)}
+let swY=y+240;for(let i=0;i<9;i++){let yy=swY+i*8.5;rect(g,x+23,yy,w-46,6,'switchtray',2);rect(g,x+34,yy+1,5,4,'port',1);rect(g,x+w-45,yy+1,5,4,'port',1)}
+text(g,x+w/2,y+236,'18 COMPUTE TRAYS','sublabel','middle');text(g,x+w/2,y+326,'9 NVLINK SWITCH TRAYS','sublabel','middle');
+g.addEventListener('click',()=>select(id));g.addEventListener('keydown',e=>{if(e.key==='Enter')select(id)});
+return g}
+function buildRacks(){let g=$('rackGroup');drawRack(g,'rack1',260,105,1);drawRack(g,'rack2',570,105,2);
+text(g,505,83,'TWO INDEPENDENT RACK-SCALE NVLINK DOMAINS','sublabel','middle');
+let c1=group(g,'compute','node');rect(c1,285,468,130,27,'tray');text(c1,350,486,'Compute tray','label','middle');c1.addEventListener('click',()=>select('compute'));
+let c2=group(g,'nvlink','node');rect(c2,595,468,130,27,'switchtray');text(c2,660,486,'NVLink switch tray','label','middle');c2.addEventListener('click',()=>select('nvlink'));
+let gpu=group(g,'gpu','node');rect(gpu,420,510,76,24,'networkpart');text(gpu,458,526,'B200 GPU','label','middle');gpu.addEventListener('click',()=>select('gpu'));
+let cpu=group(g,'cpu','node');rect(cpu,510,510,76,24,'networkpart');text(cpu,548,526,'Grace CPU','label','middle');cpu.addEventListener('click',()=>select('cpu'));
+text(g,505,555,'Select a rack, tray, GPU or CPU for component details','sublabel','middle');
+}
+function buildFacility(){let g=$('facilityGroup');let p=group(g,'pdu','node');rect(p,100,215,190,95,'powerpart');text(p,195,250,'UPS / SWITCHGEAR','label','middle');text(p,195,270,'PDU · protected power','sublabel','middle');p.addEventListener('click',()=>select('pdu'));
+let pow=group(g,'power','node');rect(pow,390,215,145,95,'powerpart');text(pow,462,250,'RACK POWER','label','middle');text(pow,462,270,'shelves + busbar','sublabel','middle');pow.addEventListener('click',()=>select('power'));
+let cd=group(g,'cdu','node');rect(cd,690,215,145,95,'coolpart');text(cd,762,250,'CDU','label','middle');text(cd,762,270,'heat exchanger + controls','sublabel','middle');cd.addEventListener('click',()=>select('cdu'));
+let cm=group(g,'cool','node');rect(cm,870,215,120,95,'coolpart');text(cm,930,250,'RACK LOOP','label','middle');text(cm,930,270,'manifolds','sublabel','middle');cm.addEventListener('click',()=>select('cool'));
+line(g,292,260,387,260,'flow2');line(g,538,260,687,260,'flow2');line(g,838,260,867,260,'flow2');
+text(g,195,180,'ELECTRICAL PATH','sublabel','middle');text(g,762,180,'LIQUID COOLING PATH','sublabel','middle');
+text(g,505,385,'Power: utility / generator → UPS → distribution → rack power shelves','label','middle');text(g,505,414,'Cooling: facility water → CDU → rack manifolds → cold plates → return','label','middle');
+}
+
+// Clean physical-system overview: rack fronts plus the rear-service connections
+// that deliver network, protected power, and liquid cooling.
+function overviewText(x,y,s,cls='label',anchor='middle'){text($('overviewGroup'),x,y,s,cls,anchor)}
+function overviewRect(x,y,w,h,cls,rx=3){return rect($('overviewGroup'),x,y,w,h,cls,rx)}
+function overviewPath(d,cls){el('path',{d,class:cls},$('overviewGroup'))}
+function buildPhysicalOverview(){
+  const g=$('overviewGroup');
+  // Utility / network service headers
+  overviewRect(28,45,210,78,'networkpart',8);
+  overviewText(133,68,'CARRIER + DATA CENTER EDGE');
+  overviewText(133,88,'ISP fiber → border / fabric switches','sublabel');
+  overviewText(133,108,'Fiber enters overhead cable tray','sublabel');
+
+  overviewRect(415,35,210,82,'rack-power','8');
+  overviewText(520,59,'FACILITY POWER','label');
+  overviewText(520,80,'UPS / switchgear → RPP / PDU','sublabel');
+  overviewText(520,99,'A/B protected feeds','sublabel');
+
+  overviewRect(802,35,210,82,'rack-cdu','8');
+  overviewText(907,59,'COOLING PLANT','label');
+  overviewText(907,80,'Facility water ↔ CDU','sublabel');
+  overviewText(907,99,'Technology coolant supply / return','sublabel');
+
+  // Cable tray / overhead distribution
+  overviewPath('M133 123 V151 H520','cable-network');
+  overviewPath('M520 117 V151','cable-power');
+  overviewPath('M907 117 V151','cable-cool');
+  overviewPath('M520 151 H907','cable-cool');
+  overviewText(520,143,'OVERHEAD SERVICE ROUTE','sublabel');
+
+  // Two actual-looking 19-inch rack cabinets, front elevation.
+  function rack(x, name, idx){
+    const y=180,w=222,h=365;
+    overviewRect(x,y,w,h,'rack-frame',8);
+    overviewRect(x+9,y+10,12,h-20,'rack-rail',2);
+    overviewRect(x+w-21,y+10,12,h-20,'rack-rail',2);
+    overviewRect(x+24,y+12,w-48,h-24,'rack-mesh',3);
+    // Top network / management patch zone
+    overviewRect(x+31,y+20,w-62,24,'networkpart',3);
+    overviewText(x+w/2,y+36,'NETWORK / MGMT PATCH','sublabel');
+    // Compute trays: 18 individually visible slots
+    for(let i=0;i<18;i++){
+      const yy=y+51+i*10.1;
+      overviewRect(x+31,yy,w-62,8,'rack-tray',1);
+      overviewRect(x+38,yy+2,7,4,'rack-handle',1);
+      overviewRect(x+w-48,yy+2,7,4,'rack-handle',1);
+      for(let p=0;p<5;p++) overviewRect(x+w-76+p*7,yy+2,3,4,'rack-led',1);
+    }
+    overviewText(x+w/2,y+245,'18 COMPUTE TRAYS','sublabel');
+    // NVLink switch trays below compute zone
+    for(let i=0;i<9;i++){
+      const yy=y+253+i*8.4;
+      overviewRect(x+31,yy,w-62,6,'rack-switch',1);
+      overviewRect(x+40,yy+1,6,4,'rack-handle',1);
+      overviewRect(x+w-47,yy+1,6,4,'rack-handle',1);
+    }
+    overviewText(x+w/2,y+337,'9 NVLINK SWITCH TRAYS','sublabel');
+    // Power shelf / rack busbar detail at bottom
+    overviewRect(x+31,y+345,w-62,12,'rack-power',2);
+    overviewText(x+w/2,y+354,'POWER SHELF','sublabel');
+    overviewText(x+w/2,y-10,`GB200 NVL72 · RACK 0${idx}`,'label');
+    overviewText(x+w/2,y+h+14,'FRONT ELEVATION · SERVICE CONNECTIONS AT REAR','sublabel');
+    const hit=group(g,name,'node');
+    // Transparent hit region so rack is selectable.
+    const hitRect=el('rect',{x,y,width:w,height:h,fill:'transparent',stroke:'transparent'},hit);
+    hit.addEventListener('click',()=>select(name));
+    hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(name)}});
+  }
+  rack(270,'rack1',1); rack(550,'rack2',2);
+
+  // Network fiber from edge switch to rack top-of-rack / NIC patching.
+  overviewPath('M133 151 H235 V170 H380 V190','cable-network');
+  overviewPath('M235 170 H660 V190','cable-network');
+  overviewPath('M380 190 V205','cable-network');
+  overviewPath('M660 190 V205','cable-network');
+  overviewText(235,164,'FIBER TRUNK','sublabel','middle');
+  overviewText(520,178,'SCALE-OUT FABRIC LINKS TO BOTH RACKS','sublabel');
+
+  // A/B power feeds to rack power shelves.
+  overviewPath('M520 151 V160 H250 V520 H300','cable-power');
+  overviewPath('M520 160 H790 V520 H740','cable-power');
+  overviewPath('M250 520 H300','cable-power');
+  overviewPath('M790 520 H740','cable-power');
+  overviewText(250,505,'A/B FEED','sublabel');
+  overviewText(790,505,'A/B FEED','sublabel');
+
+  // CDU supply and return to rear rack manifolds, visually separated.
+  overviewPath('M907 151 H985 V210 H800 V300 H772','cable-cool');
+  overviewPath('M907 151 H1000 V230 H520 V300 H492','cable-cool');
+  overviewPath('M772 315 H820 V535 H985 V570 H907','cable-return');
+  overviewPath('M492 315 H460 V535 H985','cable-return');
+  overviewText(915,198,'SUPPLY','sublabel','middle');
+  overviewText(915,552,'WARM RETURN','sublabel','middle');
+
+  // Rear-service callouts, distinct from the front elevation cabinet drawing.
+  overviewRect(30,210,190,105,'networkpart',7);
+  overviewText(125,235,'NETWORK HANDOFF','label');
+  overviewText(125,256,'Fiber patch panel','sublabel');
+  overviewText(125,274,'Border / spine-leaf fabric','sublabel');
+  overviewText(125,294,'NIC / DPU at compute nodes','sublabel');
+
+  overviewRect(30,345,190,80,'rack-power',7);
+  overviewText(125,371,'POWER DISTRIBUTION','label');
+  overviewText(125,391,'UPS → switchgear → RPP / PDU','sublabel');
+  overviewText(125,409,'Dual rack feeds (A + B)','sublabel');
+
+  overviewRect(30,455,190,80,'rack-cdu',7);
+  overviewText(125,481,'LIQUID COOLING','label');
+  overviewText(125,501,'CDU → supply manifold','sublabel');
+  overviewText(125,519,'Cold plates → return manifold','sublabel');
+
+  overviewText(520,595,'Network = cyan   ·   Power = amber   ·   Coolant supply = green   ·   Return = blue','sublabel');
+}
+
+function buildJourney(){
+ const g=$('journeyGroup');
+ function box(x,y,w,h,title,sub,kind,id){
+   const palette={net:'#12556a',power:'#795329',cool:'#145a50',compute:'#234b68'};
+   const r=el('rect',{x,y,width:w,height:h,rx:8,fill:palette[kind]||'#17334a',stroke:'#78a9bf','stroke-width':1.4},g);
+   text(g,x+w/2,y+22,title,'label','middle'); text(g,x+w/2,y+42,sub,'sublabel','middle');
+   r.style.cursor='pointer'; r.setAttribute('tabindex','0'); r.setAttribute('role','button');
+   r.addEventListener('click',()=>select(id));
+   r.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(id)}});
+ }
+ function arrow(x1,y1,x2,y2,color){
+   el('path',{d:`M${x1} ${y1} L${x2} ${y2}`,stroke:color,'stroke-width':3,fill:'none','stroke-dasharray':'8 6','marker-end':color==='#f4bd70'?'url(#arrowAmber)':'url(#arrow)'},g);
+ }
+ text(g,520,42,'END-TO-END SERVICE JOURNEY','label','middle');
+ text(g,520,62,'Three facility services converge at the rack; data is processed inside the NVL72 domain.','sublabel','middle');
+ text(g,30,112,'1 · NETWORK / DATA PATH','label');
+ const nx=[30,225,420,615,810], nw=165, ny=132;
+ const net=[['ISP handoff','Carrier fiber','isp'],['Fiber meet-me','Patch / cross-connect','patch'],['WAN edge','BGP border routers','router'],['Fabric','Spine / leaf switches','spine'],['Rack endpoints','NIC / DPU links','nic']];
+ net.forEach((a,i)=>box(nx[i],ny,nw,60,a[0],a[1],'net',a[2]));
+ for(let i=0;i<4;i++)arrow(nx[i]+nw,ny+30,nx[i+1]-8,ny+30,'#4ddbe8');
+ text(g,30,242,'2 · FACILITY POWER PATH','label');
+ const px=[30,225,420,615,810], py=262;
+ const pow=[['Utility / generator','Site electrical source','pdu'],['Switchgear + UPS','Protection / ride-through','pdu'],['RPP / busway','Branch distribution','pdu'],['Rack A/B feeds','Dual protected inputs','power'],['Power shelves','Rack conversion / busbar','power']];
+ pow.forEach((a,i)=>box(px[i],py,nw,60,a[0],a[1],'power',a[2]));
+ for(let i=0;i<4;i++)arrow(px[i]+nw,py+30,px[i+1]-8,py+30,'#f4bd70');
+ text(g,30,372,'3 · LIQUID COOLING PATH','label');
+ const cx=[30,225,420,615,810], cy=392;
+ const cool=[['Facility water','Heat rejection plant','cdu'],['CDU','Heat exchanger / pumps','cdu'],['Supply manifold','Rack coolant distribution','cool'],['Cold plates','GPU / CPU heat pickup','cool'],['Return manifold','Warm coolant back to CDU','cool']];
+ cool.forEach((a,i)=>box(cx[i],cy,nw,60,a[0],a[1],'cool',a[2]));
+ for(let i=0;i<4;i++)arrow(cx[i]+nw,cy+30,cx[i+1]-8,cy+30,'#49c9a7');
+ arrow(892,192,892,480,'#4ddbe8'); arrow(892,322,892,480,'#f4bd70'); arrow(892,452,892,480,'#49c9a7');
+ box(320,490,400,72,'4 · GB200 NVL72 RACK DOMAIN','Grace CPU + B200 GPU · NVLink fabric','compute','compute');
+ text(g,520,585,'Input: network traffic + electrical power + coolant service  →  Output: AI computation + network response + rejected heat','sublabel','middle');
+ text(g,520,605,'Select any stage to inspect its component, example suppliers, connections and design notes.','sublabel','middle');
+}
+
+buildNetwork();buildRacks();buildFacility();buildPhysicalOverview();buildJourney();
+// Live cable demonstration: distinct paths for the external network, rack-to-rack
+// scale-out links, and facility power/cooling. These are schematic cable routes.
+function cable(d,cls='live-cable'){return el('path',{d,class:cls},$('liveCableGroup'))}
+function pulse(cx,cy,r=4){let p=el('circle',{cx,cy,r,class:'pulse'},$('liveCableGroup'));p.style.animation='pulseGlow .8s ease-in-out infinite';return p}
+cable('M88 244 C145 244 155 244 231 244 S315 244 375 244 S500 244 672 244 C755 244 800 278 800 334 C800 360 730 365 660 365','live-cable');
+cable('M672 244 C755 244 800 278 800 334 C800 350 750 360 700 360','live-cable secondary');
+cable('M800 334 C700 350 560 352 350 350 C330 350 330 315 330 300','live-cable');
+cable('M800 334 C790 370 690 390 660 390 C640 390 640 360 640 330','live-cable secondary');
+cable('M350 300 C350 325 350 340 350 360','live-cable secondary');
+cable('M660 300 C660 325 660 340 660 360','live-cable secondary');
+cable('M195 310 C195 410 270 430 350 450','flow2');
+cable('M195 310 C350 430 500 440 660 450','flow2');
+cable('M760 310 C760 390 700 420 660 450','flow2');
+pulse(88,244);pulse(230,244);pulse(375,244);pulse(672,244);pulse(800,334);pulse(350,360);pulse(660,360);
+
+function select(id){let d=info[id]||info.rack1;$('componentTitle').textContent=d[0];$('componentDesc').textContent=d[1];$('manufacturer').textContent=d[2];$('model').textContent=d[3];$('purpose').textContent=d[4];$('connection').textContent=d[5];$('placement').textContent=d[6];$('designNotes').textContent=d[7]||'Confirm exact SKU, interfaces and integration details with the selected OEM.';document.querySelectorAll('.node').forEach(n=>n.classList.toggle('selected',n.id===id));}
+const steps=[['isp','ISP handoff','Carrier circuit enters facility'],['patch','Fiber distribution','Passive fiber termination'],['router','Border routers','WAN routing and BGP'],['firewall','Security layer','Policy inspection, if deployed'],['spine','Spine / leaf fabric','Scale-out network'],['nic','NIC / DPU','Server-side network interface'],['compute','GB200 compute tray','Grace + Blackwell compute'],['nvlink','NVLink switch tray','In-rack GPU interconnect'],['gpu','B200 GPU','AI acceleration']];
+$('steps').innerHTML=steps.map((s,i)=>`<button class="step" data-id="${s[0]}"><em>${String(i+1).padStart(2,'0')}</em><span>${s[1]}<small>${s[2]}</small></span></button>`).join('');
+document.querySelectorAll('.step').forEach(b=>b.onclick=()=>select(b.dataset.id));
+document.querySelectorAll('[data-rack]').forEach(b=>b.onclick=()=>{setView('rack');select(b.dataset.rack)});
+function setView(v){
+ document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+ $('overviewGroup').style.display=v==='overview'?'':'none';
+ $('liveCableGroup').style.display='none';
+ $('networkGroup').style.display=v==='network'?'':'none';
+ $('rackGroup').style.display=v==='rack'?'':'none';
+ $('facilityGroup').style.display=v==='facility'?'':'none';
+ $('journeyGroup').style.display=v==='journey'?'':'none';
+}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+setView('overview');
+select('isp');
+})();
+</script>
+</body></html>
